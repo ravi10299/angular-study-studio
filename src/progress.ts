@@ -16,9 +16,15 @@ interface QuizResult {
   total: number;
 }
 
+interface DailyAnswer {
+  questionId: string;
+  answer: number;
+}
+
 interface StudyState {
   completed: Record<string, string>;
   practice: Partial<Record<string, number>>;
+  dailyAnswers: Partial<Record<string, DailyAnswer>>;
   lastLesson: string | null;
   activeQuiz: QuizAttempt | null;
   revisionCount: Record<string, number>;
@@ -29,7 +35,7 @@ interface StudyState {
 
 const storageKey = 'angular-study-studio:v1';
 const initial = (): StudyState => ({
-  completed: {}, practice: {}, lastLesson: null, activeQuiz: null, revisionCount: {},
+  completed: {}, practice: {}, dailyAnswers: {}, lastLesson: null, activeQuiz: null, revisionCount: {},
   quizCount: 0, lastResult: null, bestResult: null,
 });
 
@@ -41,6 +47,7 @@ export class Progress {
   readonly completedLessons = computed(() => lessons.filter(lesson => Boolean(this.completed()[lesson.id])));
   readonly percent = computed(() => Math.round(this.completedLessons().length / lessons.length * 100));
   readonly practice = computed(() => this.state().practice);
+  readonly dailyAnswers = computed(() => this.state().dailyAnswers);
   readonly lastLesson = computed(() => this.state().lastLesson);
   readonly nextLesson = computed(() => lessons.find(lesson => !this.completed()[lesson.id]));
   readonly activeQuiz = computed(() => this.state().activeQuiz);
@@ -76,6 +83,13 @@ export class Progress {
       delete practice[id];
       return { ...state, practice };
     });
+  }
+
+  checkDaily(date: string, questionId: string, answer: number): void {
+    this.update(state => state.dailyAnswers[date]?.questionId === questionId ? state : ({
+      ...state,
+      dailyAnswers: { ...state.dailyAnswers, [date]: { questionId, answer } },
+    }));
   }
 
   startQuiz(): void {

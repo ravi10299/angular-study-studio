@@ -4,7 +4,7 @@
     <h1>Let’s learn Angular, Ravi.</h1>
     <p class="heading-description" lang="hi">एक lesson हर दिन। सरल हिंदी, पूरा code और थोड़ी practice।</p>
   </div>
-  <div class="date-chip"><i class="ph ph-calendar-blank" aria-hidden="true"></i> {{ date }}</div>
+  <div class="date-chip"><i class="ph ph-calendar-blank" aria-hidden="true"></i> {{ daily.today().label }}</div>
 </section>
 
 <div class="overview-grid">
@@ -70,6 +70,17 @@
     </div>
   </section>
 </div>
+
+<section class="daily-banner" aria-labelledby="daily-title">
+  <span class="badge-icon peach"><i class="ph ph-sun" aria-hidden="true"></i></span>
+  <div class="daily-summary">
+    <h2 id="daily-title" lang="hi">आज का सवाल</h2>
+    <p>{{ dailyLesson()?.title }}
+      @if (dailyAnswered()) { <span> · Answer saved</span> }
+    </p>
+  </div>
+  <a class="button secondary" routerLink="/daily-question">{{ dailyAnswered() ? 'Review answer' : 'Answer today’s question' }}</a>
+</section>
 
 <section class="curriculum" aria-labelledby="curriculum-title">
   <div class="section-heading">

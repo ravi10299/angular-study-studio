@@ -28,7 +28,7 @@ export interface Lesson {
 }
 
 const file = (name: string, source: string): ExampleFile => ({ name, source: source.trim() });
-const q = (prompt: string, options: string[], correct: number, explanation: string): Question =>
+export const q = (prompt: string, options: string[], correct: number, explanation: string): Question =>
   ({ prompt, options, correct, explanation });
 
 export const standardMain = file('src/main.ts', `

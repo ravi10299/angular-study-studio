@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { lessonById, lessons } from './curriculum';
+import { DailyStudy } from './daily-study';
 import { Progress } from './progress';
 
 @Component({
@@ -9,10 +10,11 @@ import { Progress } from './progress';
 })
 export class Dashboard {
   readonly progress = inject(Progress);
+  readonly daily = inject(DailyStudy);
   readonly lessons = lessons;
-  readonly date = new Intl.DateTimeFormat('en-IN', {
-    weekday: 'short', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata',
-  }).format(new Date());
+  readonly dailyLesson = computed(() => lessonById.get(this.daily.today().lessonId));
+  readonly dailyAnswered = computed(() =>
+    this.progress.dailyAnswers()[this.daily.today().date]?.questionId === this.daily.today().id);
   readonly featured = computed(() => {
     const last = this.progress.lastLesson();
     return (last && !this.progress.completed()[last] ? lessonById.get(last) : undefined)

@@ -18,6 +18,7 @@ export class App {
     ? 'Saved in this browser'
     : 'Progress could not be saved');
   readonly navLabel = computed(() => {
+    if (this.route() === '/daily-question') return 'Daily question';
     if (this.route().startsWith('/lesson/')) return 'Lesson';
     return this.route().startsWith('/revision') ? 'Revision' : 'Study plan';
   });

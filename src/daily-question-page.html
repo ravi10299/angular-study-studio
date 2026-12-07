@@ -1,0 +1,30 @@
+<div class="detail-page">
+  <a class="back-link" routerLink="/"><i class="ph ph-caret-left" aria-hidden="true"></i> Study plan</a>
+  <section class="detail-heading daily-heading">
+    <div class="detail-meta">
+      <span><i class="ph ph-calendar-blank" aria-hidden="true"></i> {{ daily.today().label }} · IST</span>
+    </div>
+    <div class="detail-title">
+      <span class="badge-icon peach"><i class="ph ph-sun" aria-hidden="true"></i></span>
+      <h1 lang="hi">आज का सवाल</h1>
+    </div>
+    <p lang="hi">हर रात 12 बजे भारतीय समय पर अगला सवाल खुलेगा।</p>
+  </section>
+  @for (challenge of [daily.today()]; track challenge.date) {
+    <section class="content-card quiz-content daily-practice" aria-labelledby="daily-topic">
+      @if (lessons.get(challenge.lessonId); as lesson) {
+        <div class="daily-topic">
+          <div class="card-heading">
+            <span [class]="'badge-icon ' + lesson.color"><i [class]="'ph ph-' + lesson.icon" aria-hidden="true"></i></span>
+            <h2 id="daily-topic">{{ lesson.title }}</h2>
+          </div>
+          <a class="source-link" [routerLink]="['/lesson', lesson.id]">Open lesson</a>
+        </div>
+      }
+      <study-question
+        [question]="challenge.question"
+        [answered]="answerFor(challenge.date, challenge.id)"
+        (submitted)="progress.checkDaily(challenge.date, challenge.id, $event)" />
+    </section>
+  }
+</div>
