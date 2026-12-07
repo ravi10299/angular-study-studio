@@ -1,0 +1,62 @@
+<div class="detail-page revision-page">
+  <a class="back-link" routerLink="/"><i class="ph ph-caret-left" aria-hidden="true"></i> Study plan</a>
+  <section class="detail-heading">
+    <div class="detail-title"><span class="badge-icon mint"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i></span><h1>Revision quiz</h1></div>
+    <p lang="hi">पूरे किए lessons से छोटे सवाल। हर जवाब के बाद explanation मिलेगा।</p>
+  </section>
+
+  @if (quiz(); as attempt) {
+    <section class="content-card quiz-content" aria-labelledby="quiz-title">
+      <div class="quiz-topline">
+        <h2 id="quiz-title">Question {{ questionIndex() + 1 }} of {{ attempt.items.length }}</h2>
+        <span>{{ attempt.answers.length }} answered</span>
+      </div>
+      <progress class="quiz-progress" [value]="attempt.answers.length" [max]="attempt.items.length" aria-label="Quiz completion"></progress>
+      @for (item of current(); track item.question) {
+        <p class="quiz-topic"><i [class]="'ph ph-' + item.lesson.icon" aria-hidden="true"></i> {{ item.lesson.title }}</p>
+        <study-question [question]="item.question" [answered]="answered()" (submitted)="progress.answerQuiz(questionIndex(), $event)" />
+        @if (answered() !== null) {
+          <button type="button" class="button primary retry-button" (click)="next()">
+            {{ questionIndex() + 1 === attempt.items.length ? 'See score' : 'Next question' }}
+          </button>
+        }
+      }
+    </section>
+  } @else if (showResult()) {
+    @if (progress.lastResult(); as result) {
+    <section class="content-card result-card" aria-labelledby="result-title">
+      <span class="badge-icon mint result-icon"><i class="ph ph-trophy" aria-hidden="true"></i></span>
+      <h2 id="result-title">Quiz complete</h2>
+      <p class="score-number">{{ result.correct }}<span> / {{ result.total }}</span></p>
+      <p lang="hi">{{ result.correct === result.total ? 'सभी जवाब सही हैं।' : 'फिर से अभ्यास करें और हर जवाब का explanation पढ़ें।' }}</p>
+      <div class="result-actions"><button type="button" class="button primary" (click)="start()">Start another quiz</button><a class="button secondary" routerLink="/">Study plan</a></div>
+    </section>
+    }
+  } @else if (quizSize()) {
+    <section class="content-card revision-start" aria-labelledby="revision-start-title">
+      <span class="badge-icon mint result-icon"><i class="ph ph-notepad" aria-hidden="true"></i></span>
+      <h2 id="revision-start-title">Ready for revision</h2>
+      <p lang="hi">अगले quiz में {{ quizSize() }} सवाल हैं। जिन topics की revision कम हुई है, वे पहले आएँगे।</p>
+      <div class="revision-topic-list" aria-label="Completed topics">
+        @for (lesson of progress.completedLessons(); track lesson.id) {
+          <span><i class="ph ph-check" aria-hidden="true"></i> {{ lesson.title }}</span>
+        }
+      </div>
+      <button type="button" class="button primary" (click)="start()"><i class="ph ph-play" aria-hidden="true"></i> Start quiz</button>
+    </section>
+  } @else {
+    <section class="content-card revision-start" aria-labelledby="revision-locked-title">
+      <span class="badge-icon lavender result-icon"><i class="ph ph-lock-simple" aria-hidden="true"></i></span>
+      <h2 id="revision-locked-title">Complete a lesson to unlock revision</h2>
+      <p lang="hi">पहला lesson पूरा करते ही उसी topic से revision का सवाल मिलेगा।</p>
+      <a class="button primary" [routerLink]="['/lesson', 'components']">Start Components</a>
+    </section>
+  }
+  @if (progress.quizCount()) {
+    <section class="content-card quiz-history" aria-label="Quiz history">
+      <div><span>Quizzes completed</span><strong>{{ progress.quizCount() }}</strong></div>
+      <div><span>Latest score</span><strong>{{ progress.lastResult()?.correct }} / {{ progress.lastResult()?.total }}</strong></div>
+      <div><span>Best score</span><strong>{{ progress.bestResult()?.correct }} / {{ progress.bestResult()?.total }}</strong></div>
+    </section>
+  }
+</div>

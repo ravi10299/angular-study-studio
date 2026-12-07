@@ -1,0 +1,32 @@
+<form class="question-form" (submit)="check($event)">
+  <fieldset [disabled]="answered() !== null">
+    <legend lang="hi">{{ question().prompt }}</legend>
+    <div class="options">
+      @for (option of question().options; track $index; let index = $index) {
+        <label class="answer-option" [class.chosen]="answered() === null && selection() === index"
+          [class.correct-option]="answered() !== null && question().correct === index"
+          [class.wrong-option]="answered() === index && question().correct !== index">
+          <input type="radio" name="answer" [checked]="(answered() ?? selection()) === index" (change)="selection.set(index)">
+          <span class="answer-letter" aria-hidden="true">{{ letters[index] }}</span>
+          <span>{{ option }}</span>
+          @if (answered() !== null && question().correct === index) {
+            <i class="ph ph-check-circle answer-status" aria-label="Correct answer"></i>
+          } @else if (answered() === index) {
+            <i class="ph ph-x-circle answer-status" aria-label="Incorrect answer"></i>
+          }
+        </label>
+      }
+    </div>
+  </fieldset>
+  @if (answered() === null) {
+    <button class="button primary" [disabled]="selection() === null" type="submit"><i class="ph ph-check" aria-hidden="true"></i> Check answer</button>
+  } @else {
+    <div class="feedback" role="status" [class.feedback-wrong]="answered() !== question().correct" lang="hi">
+      <i [class]="answered() === question().correct ? 'ph ph-check-circle' : 'ph ph-info'" aria-hidden="true"></i>
+      <div>
+        <strong>{{ answered() === question().correct ? 'सही जवाब!' : 'सही जवाब ऊपर हरे रंग में है।' }}</strong>
+        <p>{{ question().explanation }}</p>
+      </div>
+    </div>
+  }
+</form>

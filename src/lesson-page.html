@@ -1,0 +1,92 @@
+@if (lesson(); as lesson) {
+  <div class="detail-page">
+    <a class="back-link" routerLink="/"><i class="ph ph-caret-left" aria-hidden="true"></i> Study plan</a>
+    <section class="detail-heading">
+      <div class="detail-meta">
+        <span class="detail-day">DAY {{ index() + 1 }} OF {{ total }}</span>
+        <span><i class="ph ph-clock" aria-hidden="true"></i> {{ lesson.minutes }} min</span>
+        @if (progress.completed()[lesson.id]) {
+          <span class="complete-tag"><i class="ph ph-check-circle" aria-hidden="true"></i> Complete</span>
+        }
+      </div>
+      <div class="detail-title"><span [class]="'badge-icon ' + lesson.color"><i [class]="'ph ph-' + lesson.icon" aria-hidden="true"></i></span><h1>{{ lesson.title }}</h1></div>
+      <p lang="hi">{{ lesson.hint }}</p>
+    </section>
+
+    <section class="content-card explanation" aria-labelledby="explanation-title">
+      <div class="card-heading"><span class="badge-icon mint"><i class="ph ph-book-open" aria-hidden="true"></i></span><h2 id="explanation-title">समझिए</h2></div>
+      <p lang="hi">{{ lesson.intro }}</p>
+      <div class="concept-list">
+        @for (point of lesson.points; track point.title) {
+          <div lang="hi"><h3>{{ point.title }}</h3><p>{{ point.text }}</p></div>
+        }
+      </div>
+      <a class="source-link" [href]="lesson.docs" target="_blank" rel="noopener">Angular documentation <i class="ph ph-arrow-square-out" aria-hidden="true"></i></a>
+    </section>
+
+    <section class="content-card example-section" aria-labelledby="example-title">
+      <div class="card-heading"><span class="badge-icon lavender"><i class="ph ph-code" aria-hidden="true"></i></span><h2 id="example-title">Code example</h2></div>
+      <p lang="hi">{{ lesson.example }}</p>
+      <button type="button" class="setup-toggle" (click)="setup.update(open => !open)"
+        [attr.aria-expanded]="setup()" aria-controls="example-setup">
+        <i [class]="setup() ? 'ph ph-caret-down' : 'ph ph-caret-right'" aria-hidden="true"></i>
+        Run this example
+      </button>
+      @if (setup()) {
+        <div class="setup-info" id="example-setup" lang="hi">
+          <p>Node.js 22.12 या नया compatible LTS version इस्तेमाल करें। एक नया Angular 21 project बनाएँ, फिर नीचे दिए नामों से files रखें।</p>
+          <pre><code>npx &#64;angular/cli&#64;21 new angular-practice --routing=false --style=css --skip-tests --ssr=false --defaults
+cd angular-practice</code></pre>
+          <p>नीचे दी गई हर file को उसकी path पर copy करें, फिर project directory में <code>npx ng serve --open</code> चलाएँ। Generated <code>src/index.html</code> रहने दें।</p>
+        </div>
+      }
+      <div class="editor">
+        <div class="editor-toolbar">
+          <div class="file-buttons" role="group" aria-label="Example files">
+            @for (file of lesson.files; track file.name; let index = $index) {
+              <button type="button" [attr.aria-pressed]="activeFileIndex() === index" (click)="selectFile(index)">
+                <i class="ph ph-file-code" aria-hidden="true"></i>{{ file.name }}
+              </button>
+            }
+          </div>
+          <button type="button" class="copy-button" (click)="copy()" aria-live="polite">
+            <i class="ph ph-copy" aria-hidden="true"></i> {{ copyStatus() }}
+          </button>
+        </div>
+        <pre class="code-block" tabindex="0" [attr.aria-label]="activeFile()?.name"><code>@for (line of lines(); track $index) {<span class="code-line"><span class="line-number" aria-hidden="true">{{ $index + 1 }}</span>@for (piece of line; track $index) {<span [class]="piece.kind">{{ piece.part }}</span>}</span>}</code></pre>
+      </div>
+      <div class="try-it" lang="hi"><i class="ph ph-lightbulb" aria-hidden="true"></i><div><strong>खुद करके देखें</strong><p>{{ lesson.tryIt }}</p></div></div>
+    </section>
+
+    <section class="content-card practice-section" aria-labelledby="practice-title">
+      <div class="card-heading"><span class="badge-icon peach"><i class="ph ph-pencil-simple" aria-hidden="true"></i></span><h2 id="practice-title">Practice question</h2></div>
+      @for (id of practiceKey(); track id) {
+        <study-question [question]="lesson.practice" [answered]="progress.practice()[id] ?? null" (submitted)="progress.checkPractice(id, $event)" />
+      }
+      @if (progress.practice()[lesson.id] !== undefined) {
+        <button type="button" class="button secondary retry-button" (click)="progress.retryPractice(lesson.id)"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Try again</button>
+      }
+    </section>
+
+    <div class="lesson-actions">
+      @if (previous(); as previousLesson) {
+        <a class="button secondary" [routerLink]="['/lesson', previousLesson.id]">Previous lesson</a>
+      }
+      @if (progress.completed()[lesson.id]) {
+        <span class="completion-note" role="status"><i class="ph ph-check-circle" aria-hidden="true"></i> Lesson complete</span>
+        @if (next(); as nextLesson) {
+          <a class="button primary" [routerLink]="['/lesson', nextLesson.id]">Next lesson</a>
+        } @else {
+          <a class="button primary" routerLink="/revision">Go to revision</a>
+        }
+      } @else {
+        <button type="button" class="button primary mark-button" (click)="progress.complete(lesson.id)"><i class="ph ph-check-circle" aria-hidden="true"></i> Mark complete</button>
+      }
+    </div>
+  </div>
+} @else {
+  <section class="content-card empty-card">
+    <h1>Lesson not found</h1>
+    <a class="button primary" routerLink="/">Study plan</a>
+  </section>
+}

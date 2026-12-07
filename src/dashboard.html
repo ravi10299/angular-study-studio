@@ -1,0 +1,98 @@
+<section class="page-heading dashboard-heading">
+  <div>
+    <p class="section-kicker"><span></span> ANGULAR 21 STUDY PLAN</p>
+    <h1>Let’s learn Angular, Ravi.</h1>
+    <p class="heading-description" lang="hi">एक lesson हर दिन। सरल हिंदी, पूरा code और थोड़ी practice।</p>
+  </div>
+  <div class="date-chip"><i class="ph ph-calendar-blank" aria-hidden="true"></i> {{ date }}</div>
+</section>
+
+<div class="overview-grid">
+  <section class="feature-card" aria-labelledby="featured-title">
+    @if (featured(); as lesson) {
+      <div class="feature-content">
+        <span class="feature-label"><i class="ph ph-play-circle" aria-hidden="true"></i> {{ progress.lastLesson() === lesson.id ? 'PICK UP WHERE YOU LEFT OFF' : 'UP NEXT' }}</span>
+        <h2 id="featured-title">{{ lesson.title }}</h2>
+        <p lang="hi">{{ lesson.hint }}</p>
+        <div class="feature-meta">
+          <span>Day {{ featuredIndex() }} of {{ lessons.length }}</span>
+          <span class="divider-dot"></span>
+          <span><i class="ph ph-clock" aria-hidden="true"></i> {{ lesson.minutes }} min</span>
+        </div>
+        <a class="button primary lime" [routerLink]="['/lesson', lesson.id]">
+          <i class="ph ph-play" aria-hidden="true"></i> {{ progress.lastLesson() === lesson.id ? 'Continue lesson' : 'Start lesson' }}
+        </a>
+      </div>
+    } @else {
+      <div class="feature-content">
+        <span class="feature-label"><i class="ph ph-check-circle" aria-hidden="true"></i> CURRICULUM COMPLETE</span>
+        <h2 id="featured-title">Time to revise</h2>
+        <p lang="hi">सारे lessons पूरे हो गए। अब quiz से अपनी समझ जाँचिए।</p>
+        <a class="button primary lime" routerLink="/revision"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i> Open revision</a>
+      </div>
+    }
+    <div class="code-art" aria-hidden="true">
+      <div class="art-ring ring-large"></div><div class="art-ring ring-small"></div>
+      <span class="art-spark spark-top">+</span><span class="art-spark spark-bottom">+</span>
+      <div class="art-window">
+        <div class="art-top"><span></span><span></span><span></span><code>app.ts</code></div>
+        <div class="art-code">
+          <code><b>1</b><em>&#64;Component</em>(&#123;</code>
+          <code><b>2</b> &nbsp;selector: <mark>'app-root'</mark>,</code>
+          <code><b>3</b> &nbsp;template: <mark>'Hello, Angular!'</mark>,</code>
+          <code><b>4</b>&#125;)</code>
+        </div>
+      </div>
+      <div class="art-tile"><i class="ph ph-code" aria-hidden="true"></i></div>
+    </div>
+  </section>
+
+  <section class="progress-card" aria-labelledby="progress-title">
+    <div class="card-heading">
+      <span class="badge-icon mint"><i class="ph ph-chart-bar" aria-hidden="true"></i></span>
+      <h2 id="progress-title">Your progress</h2>
+    </div>
+    <div class="progress-detail">
+      <div class="progress-ring" [style.--percent]="progress.percent() + '%'" aria-hidden="true"><strong>{{ progress.percent() }}<small>%</small></strong></div>
+      <div>
+        <strong class="progress-count">{{ progress.completedLessons().length }} of {{ lessons.length }} lessons</strong>
+        <p lang="hi">पूरे हुए</p>
+        <progress class="visually-hidden" [value]="progress.completedLessons().length" [max]="lessons.length" aria-label="Lessons completed"></progress>
+      </div>
+    </div>
+    <div class="progress-bottom">
+      <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
+      <div>
+        <strong>Revision quiz</strong>
+        <p>{{ quizSize() ? quizSize() + ' ready · from completed topics' : 'Complete a lesson to unlock' }}</p>
+      </div>
+      <a class="icon-button progress-link" routerLink="/revision" aria-label="Open revision quiz"><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+</div>
+
+<section class="curriculum" aria-labelledby="curriculum-title">
+  <div class="section-heading">
+    <div><h2 id="curriculum-title">Lesson checklist</h2><p lang="hi">अपनी गति से पढ़ें और हर lesson पूरा होने पर उसे चिह्नित करें।</p></div>
+    <span class="count-chip"><i class="ph ph-list-checks" aria-hidden="true"></i> {{ lessons.length }} lessons</span>
+  </div>
+  <div class="lesson-grid">
+    @for (lesson of lessons; track lesson.id; let index = $index) {
+      <a class="lesson-card" [class.lesson-complete]="progress.completed()[lesson.id]" [routerLink]="['/lesson', lesson.id]">
+        <div class="lesson-card-top">
+          <span [class]="'badge-icon ' + lesson.color"><i [class]="'ph ph-' + lesson.icon" aria-hidden="true"></i></span>
+          @if (progress.completed()[lesson.id]) {
+            <span class="complete-tag"><i class="ph ph-check-circle" aria-hidden="true"></i> Complete</span>
+          } @else if (featured()?.id === lesson.id) {
+            <span class="next-tag">Up next</span>
+          } @else {
+            <i class="ph ph-circle incomplete-icon" aria-label="Incomplete"></i>
+          }
+        </div>
+        <h3>{{ lesson.title }}</h3>
+        <p lang="hi">{{ lesson.hint }}</p>
+        <div class="lesson-card-footer"><span>Day {{ index + 1 }}</span><span><i class="ph ph-clock" aria-hidden="true"></i> {{ lesson.minutes }} min</span></div>
+      </a>
+    }
+  </div>
+</section>
