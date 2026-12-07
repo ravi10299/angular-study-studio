@@ -3,6 +3,9 @@
   <section class="detail-heading daily-heading">
     <div class="detail-meta">
       <span><i class="ph ph-calendar-blank" aria-hidden="true"></i> {{ daily.today().label }} · IST</span>
+      @if (daily.today().isPersonal) {
+        <span class="next-tag">Your question</span>
+      }
     </div>
     <div class="detail-title">
       <span class="badge-icon peach"><i class="ph ph-sun" aria-hidden="true"></i></span>
@@ -18,7 +21,10 @@
             <span [class]="'badge-icon ' + lesson.color"><i [class]="'ph ph-' + lesson.icon" aria-hidden="true"></i></span>
             <h2 id="daily-topic">{{ lesson.title }}</h2>
           </div>
-          <a class="source-link" [routerLink]="['/lesson', lesson.id]">Open lesson</a>
+          <div class="daily-topic-links">
+            <a class="source-link" [routerLink]="['/lesson', lesson.id]">Open lesson</a>
+            <a class="source-link" routerLink="/my-questions"><i class="ph ph-plus-circle" aria-hidden="true"></i> Add question</a>
+          </div>
         </div>
       }
       <study-question

@@ -1,0 +1,88 @@
+<div class="detail-page">
+  <a class="back-link" routerLink="/daily-question"><i class="ph ph-caret-left" aria-hidden="true"></i> Daily question</a>
+  <section class="detail-heading">
+    <div class="detail-title">
+      <span class="badge-icon mint"><i class="ph ph-plus-circle" aria-hidden="true"></i></span>
+      <h1 lang="hi">अपना सवाल जोड़ें</h1>
+    </div>
+    <p lang="hi">आपका सवाल पहली खाली तारीख पर Daily question में दिखेगा। सवाल इसी browser में save होते हैं।</p>
+  </section>
+
+  <div class="question-workspace-grid">
+    <section class="content-card" aria-labelledby="question-form-title">
+      <div class="card-heading">
+        <span class="badge-icon peach"><i class="ph ph-pencil-simple" aria-hidden="true"></i></span>
+        <h2 id="question-form-title">New question</h2>
+      </div>
+      <form class="author-form" [formGroup]="form" (ngSubmit)="save()">
+        <label for="question-topic">Topic</label>
+        <select id="question-topic" formControlName="lessonId" required>
+          <option value="" disabled>Choose a topic</option>
+          @for (lesson of lessons; track lesson.id) {
+            <option [value]="lesson.id">{{ lesson.title }}</option>
+          }
+        </select>
+
+        <label for="question-prompt">Question</label>
+        <textarea id="question-prompt" formControlName="prompt" rows="2" maxlength="1000" required></textarea>
+
+        <fieldset formArrayName="options">
+          <legend>Answer options</legend>
+          @for (letter of letters; track letter; let index = $index) {
+            <div class="author-option">
+              <label [for]="'option-' + letter">Option {{ letter }}</label>
+              <input type="text" [id]="'option-' + letter" [formControlName]="index" maxlength="240" required>
+            </div>
+          }
+        </fieldset>
+
+        <label for="question-correct">Correct answer</label>
+        <select id="question-correct" formControlName="correct" required>
+          <option value="" disabled>Choose the correct option</option>
+          @for (letter of letters; track letter) {
+            <option [value]="letter">Option {{ letter }}</option>
+          }
+        </select>
+
+        <label for="question-explanation">Explanation</label>
+        <textarea id="question-explanation" formControlName="explanation" rows="3" maxlength="1600" required></textarea>
+
+        @if (error()) {
+          <div class="feedback feedback-wrong author-feedback" role="alert" lang="hi">
+            <i class="ph ph-warning-circle" aria-hidden="true"></i><span>{{ error() }}</span>
+          </div>
+        }
+        @if (savedDate(); as label) {
+          <div class="feedback author-feedback" role="status" lang="hi">
+            <i class="ph ph-check-circle" aria-hidden="true"></i><span>सवाल save हो गया। यह {{ label }} को Daily question में दिखेगा।</span>
+          </div>
+        }
+
+        <button class="button primary" type="submit"><i class="ph ph-plus" aria-hidden="true"></i> Save question</button>
+      </form>
+    </section>
+
+    <section class="content-card author-schedule" aria-labelledby="my-questions-title">
+      <div class="card-heading">
+        <span class="badge-icon blue"><i class="ph ph-calendar-blank" aria-hidden="true"></i></span>
+        <h2 id="my-questions-title">My questions</h2>
+      </div>
+      @if (scheduled().length) {
+        <ul class="author-questions">
+          @for (item of scheduled(); track item.id) {
+            <li>
+              <div class="author-question-meta">
+                <time [attr.datetime]="item.scheduledFor">{{ item.dayLabel }}</time>
+                <span [class]="item.status === 'Today' ? 'complete-tag' : 'next-tag'">{{ item.status }}</span>
+              </div>
+              <p>{{ item.question.prompt }}</p>
+              <small>{{ item.topic }}</small>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p lang="hi">आप जो सवाल जोड़ेंगे, वे अपनी तारीख के साथ यहाँ दिखेंगे।</p>
+      }
+    </section>
+  </div>
+</div>

@@ -1,5 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { lessonById, lessons } from './curriculum';
+import { lessonById, lessons, type Question } from './curriculum';
+import type { PersonalQuestion } from './daily-questions';
+import { nextStudyDate, studyDateKey } from './study-calendar';
 
 interface QuizItem {
   lessonId: string;
@@ -25,6 +27,7 @@ interface StudyState {
   completed: Record<string, string>;
   practice: Partial<Record<string, number>>;
   dailyAnswers: Partial<Record<string, DailyAnswer>>;
+  personalQuestions: PersonalQuestion[];
   lastLesson: string | null;
   activeQuiz: QuizAttempt | null;
   revisionCount: Record<string, number>;
@@ -35,7 +38,8 @@ interface StudyState {
 
 const storageKey = 'angular-study-studio:v1';
 const initial = (): StudyState => ({
-  completed: {}, practice: {}, dailyAnswers: {}, lastLesson: null, activeQuiz: null, revisionCount: {},
+  completed: {}, practice: {}, dailyAnswers: {}, personalQuestions: [],
+  lastLesson: null, activeQuiz: null, revisionCount: {},
   quizCount: 0, lastResult: null, bestResult: null,
 });
 
@@ -48,6 +52,7 @@ export class Progress {
   readonly percent = computed(() => Math.round(this.completedLessons().length / lessons.length * 100));
   readonly practice = computed(() => this.state().practice);
   readonly dailyAnswers = computed(() => this.state().dailyAnswers);
+  readonly personalQuestions = computed(() => this.state().personalQuestions);
   readonly lastLesson = computed(() => this.state().lastLesson);
   readonly nextLesson = computed(() => lessons.find(lesson => !this.completed()[lesson.id]));
   readonly activeQuiz = computed(() => this.state().activeQuiz);
@@ -90,6 +95,18 @@ export class Progress {
       ...state,
       dailyAnswers: { ...state.dailyAnswers, [date]: { questionId, answer } },
     }));
+  }
+
+  addPersonalQuestion(lessonId: string, question: Question): string | null {
+    let scheduledFor = nextStudyDate(studyDateKey(new Date()));
+    const saved = this.update(state => {
+      const scheduledDates = new Set(state.personalQuestions.map(item => item.scheduledFor));
+      while (scheduledDates.has(scheduledFor)) scheduledFor = nextStudyDate(scheduledFor);
+
+      const item: PersonalQuestion = { id: 'personal:' + scheduledFor, lessonId, question, scheduledFor };
+      return { ...state, personalQuestions: [...state.personalQuestions, item] };
+    }, true);
+    return saved ? scheduledFor : null;
   }
 
   startQuiz(): void {
@@ -154,14 +171,17 @@ export class Progress {
     }
   }
 
-  private update(change: (state: StudyState) => StudyState): void {
+  private update(change: (state: StudyState) => StudyState, requireStorage = false): boolean {
     const next = change(this.canSave() ? this.read() ?? this.state() : this.state());
-    this.state.set(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
+      this.state.set(next);
       this.canSave.set(true);
+      return true;
     } catch {
+      if (!requireStorage) this.state.set(next);
       this.canSave.set(false);
+      return false;
     }
   }
 }

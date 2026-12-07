@@ -1,4 +1,12 @@
 import { q, type Question } from './curriculum';
+import { daysBetween, studyDateKey, studyDateLabel } from './study-calendar';
+
+export interface PersonalQuestion {
+  id: string;
+  lessonId: string;
+  question: Question;
+  scheduledFor: string;
+}
 
 interface QuestionSet {
   lessonId: string;
@@ -196,30 +204,18 @@ const questionBank = questionSets[0].questions.flatMap((_, position) =>
   })),
 );
 
-const millisecondsPerDay = 86_400_000;
-const firstDay = Date.UTC(2026, 11, 7);
-const studyTimeZone = 'Asia/Kolkata';
-const keyFormatter = new Intl.DateTimeFormat('en-GB', {
-  year: 'numeric', month: '2-digit', day: '2-digit', timeZone: studyTimeZone,
-});
-const labelFormatter = new Intl.DateTimeFormat('en-IN', {
-  weekday: 'short', day: 'numeric', month: 'short', timeZone: studyTimeZone,
-});
+const firstDay = '2026-12-07';
 
-export function studyDateKey(now: Date): string {
-  const dateParts = Object.fromEntries(keyFormatter.formatToParts(now).map(part => [part.type, part.value]));
-  return dateParts['year'] + '-' + dateParts['month'] + '-' + dateParts['day'];
-}
-
-export function dailyQuestionFor(now: Date) {
+export function dailyQuestionFor(now: Date, personalQuestions: readonly PersonalQuestion[] = []) {
   const date = studyDateKey(now);
-  const calendarDay = Date.parse(date + 'T00:00:00Z');
-  const elapsedDays = Math.floor((calendarDay - firstDay) / millisecondsPerDay);
-  const index = ((elapsedDays % questionBank.length) + questionBank.length) % questionBank.length;
-  return { ...questionBank[index], date, label: labelFormatter.format(now) };
-}
+  const label = studyDateLabel(date);
+  const personal = personalQuestions.find(item => item.scheduledFor === date);
+  if (personal) return { ...personal, date, label, isPersonal: true };
 
-export function millisecondsUntilNextStudyDay(now: Date): number {
-  const startOfDay = Date.parse(studyDateKey(now) + 'T00:00:00+05:30');
-  return startOfDay + millisecondsPerDay - now.getTime();
+  const daysWithPersonalQuestions = personalQuestions.filter(
+    item => item.scheduledFor >= firstDay && item.scheduledFor < date,
+  ).length;
+  const elapsedDays = daysBetween(firstDay, date) - daysWithPersonalQuestions;
+  const index = ((elapsedDays % questionBank.length) + questionBank.length) % questionBank.length;
+  return { ...questionBank[index], date, label, isPersonal: false };
 }
